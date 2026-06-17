@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>정수와 유리수 혼합연산 도전퀴즈 시즌2</title>
+<style>
+  *{box-sizing:border-box} body{font-family:'Pretendard','Apple SD Gothic Neo',Arial,sans-serif;background:linear-gradient(135deg,#e0f2fe,#fef3c7);margin:0;color:#1f2937} .wrap{max-width:920px;margin:0 auto;padding:22px} .card{background:white;border-radius:24px;box-shadow:0 12px 30px rgba(0,0,0,.12);padding:24px;margin:18px 0} h1{margin:0;font-size:30px;color:#0f172a} h2{margin:0 0 12px;color:#2563eb} .sub{color:#475569;line-height:1.6}.badge{display:inline-block;background:#2563eb;color:white;border-radius:999px;padding:7px 12px;font-weight:700;margin:4px}.orange{background:#f97316}.green{background:#16a34a}.purple{background:#7c3aed}.red{background:#dc2626} button{border:0;border-radius:14px;padding:13px 16px;margin:7px 4px;font-size:16px;font-weight:700;cursor:pointer;background:#2563eb;color:white} button:hover{filter:brightness(.96)} button.secondary{background:#64748b} button.answer{display:block;width:100%;text-align:left;background:#f8fafc;color:#0f172a;border:2px solid #e2e8f0;margin:10px 0} button.answer:hover{background:#eff6ff;border-color:#93c5fd}.correct{background:#dcfce7!important;border-color:#22c55e!important}.wrong{background:#fee2e2!important;border-color:#ef4444!important}.qbox{font-size:28px;font-weight:800;text-align:center;padding:20px;border-radius:18px;background:#f1f5f9;margin:14px 0}.progress{height:14px;background:#e5e7eb;border-radius:999px;overflow:hidden}.bar{height:100%;width:0;background:#22c55e;transition:.3s}.small{font-size:14px;color:#64748b}.hidden{display:none}.resultBig{font-size:42px;font-weight:900;color:#2563eb;text-align:center}.review{border-left:6px solid #f97316;background:#fff7ed;border-radius:12px;padding:12px;margin:10px 0}.level{font-weight:900;color:#7c3aed}.tip{background:#ecfeff;border:1px solid #67e8f9;border-radius:16px;padding:14px;line-height:1.6} input{padding:12px;border:2px solid #cbd5e1;border-radius:12px;font-size:16px;width:100%;max-width:360px}.footer{text-align:center;color:#64748b;font-size:13px;margin:22px}.confetti{font-size:34px;text-align:center}
+
+  .student-box{
+    background:#fff7e6;
+    border:2px solid #ffd080;
+    border-radius:18px;
+    padding:16px;
+    margin:16px 0;
+    box-shadow:0 4px 12px rgba(0,0,0,.08);
+  }
+  .student-grid{
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:10px;
+    max-width:720px;
+    margin:10px auto 0;
+  }
+  .student-grid label{font-weight:bold;font-size:.95rem;text-align:left;}
+  .student-grid input{
+    width:100%; box-sizing:border-box; padding:10px;
+    border:1px solid #bbb; border-radius:10px; font-size:1rem;
+  }
+  .save-status{font-size:.92rem;color:#666;margin-top:8px;min-height:22px;}
+  @media(max-width:640px){.student-grid{grid-template-columns:repeat(2,1fr);}}
+
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="card" id="startScreen">
+    <h1>🧮 정수와 유리수 혼합연산 도전퀴즈 시즌2</h1>
+    <p class="sub">100문항 문제은행에서 <b>랜덤 15문항</b>이 출제됩니다.<br>괄호, 곱셈·나눗셈, 덧셈·뺄셈 순서를 생각하며 도전해 보세요.</p>
+    <div>
+      <span class="badge green">레벨1 기초</span><span class="badge">레벨2 정수 혼합</span><span class="badge orange">레벨3 괄호</span><span class="badge purple">레벨4 유리수</span><span class="badge red">레벨5 도전</span>
+    </div>
+    <p><input id="studentName" placeholder="이름을 입력하세요(선택)" /></p>
+    <button onclick="startQuiz()">🚀 도전 시작</button>
+    <button class="secondary" onclick="showAllQuestions()">📚 100문항 보기</button>
+    <div class="tip"><b>계산 순서 꿀팁</b><br>① 괄호 먼저 → ② 곱셈·나눗셈 먼저 → ③ 덧셈·뺄셈은 왼쪽부터</div>
+  </div>
+
+  <div class="card hidden" id="quizScreen">
+    <div class="progress"><div class="bar" id="bar"></div></div>
+    <p class="small"><span id="nowNo"></span> / 15 · <span id="levelText"></span> · 점수 <span id="scoreText">0</span></p>
+    <h2 id="qTitle"></h2>
+    <div class="qbox" id="questionBox"></div>
+    <div id="choices"></div>
+    <p class="small" id="feedback"></p>
+    <button id="nextBtn" class="hidden" onclick="nextQuestion()">다음 문제 ▶</button>
+  </div>
+
+  <div class="card hidden" id="resultScreen">
+    <div class="confetti">🎉</div>
+    <h2>도전 결과</h2>
+    <div class="resultBig" id="finalScore"></div>
+    <p class="sub" id="resultMsg"></p>
+    <button onclick="startQuiz()">🔁 다시 도전</button>
+    <button class="secondary" onclick="goHome()">처음으로</button>
+    <h2>오답노트</h2>
+    <div id="reviewBox"></div>
+  </div>
+
+  <div class="card hidden" id="allScreen">
+    <h2>📚 전체 문제은행 100문항</h2>
+    <div id="allList"></div>
+    <button class="secondary" onclick="goHome()">처음으로</button>
+  </div>
+  <div class="footer">Made for middle school math class · GitHub Pages ready</div>
+</div>
+<script>
+
+const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxbzIj38UneqR86o6ronOS6hs9pZQLCFa7q6HpYkuFy4ES5ZuBpvhOBaHAWakcf5-occw/exec";
+let recordSent = false;
+
+function getStudentInfo() {
+  return {
+    grade: document.getElementById('gradeInput')?.value.trim() || '',
+    className: document.getElementById('classInput')?.value.trim() || '',
+    number: document.getElementById('numberInput')?.value.trim() || '',
+    name: document.getElementById('nameInput')?.value.trim() || ''
+  };
+}
+
+function validateStudentInfo() {
+  const s = getStudentInfo();
+  if(!s.grade || !s.className || !s.number || !s.name) {
+    alert('학년, 반, 번호, 이름을 먼저 입력해 주세요.');
+    return false;
+  }
+  return true;
+}
+
+function sendToGoogleSheet(payload) {
+  const status = document.getElementById('saveStatus');
+  if(!APPS_SCRIPT_URL || APPS_SCRIPT_URL.includes('PASTE_YOUR')) {
+    if(status) status.textContent = '아직 Apps Script 주소가 연결되지 않았습니다.';
+    return;
+  }
+  if(status) status.textContent = '구글시트로 기록을 보내는 중입니다...';
+  try {
+    fetch(APPS_SCRIPT_URL, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(payload)
+    });
+    if(status) status.textContent = '기록 전송 완료! 구글시트를 확인해 주세요.';
+  } catch(e) {
+    if(status) status.textContent = '기록 전송 중 오류가 발생했습니다.';
+  }
+}
+
+function F(n,d=1){ if(d<0){n=-n;d=-d;} const g=gcd(Math.abs(n),Math.abs(d)); return {n:n/g,d:d/g}; }
+function gcd(a,b){while(b){[a,b]=[b,a%b]} return a||1}
+function add(a,b){return F(a.n*b.d+b.n*a.d,a.d*b.d)} function sub(a,b){return F(a.n*b.d-b.n*a.d,a.d*b.d)} function mul(a,b){return F(a.n*b.n,a.d*b.d)} function divf(a,b){return F(a.n*b.d,a.d*b.n)}
+function fs(f){ if(f.d===1) return String(f.n); let sign=f.n<0?'-':''; return sign+Math.abs(f.n)+'/'+f.d; }
+function opt(ans){ let s=new Set([fs(ans)]); let base=ans.n/ans.d; while(s.size<4){ let r=Math.floor(Math.random()*9)-4; if(r===0) r=2; let cand; if(ans.d===1){ cand=String(ans.n+r); } else { let choice=Math.random(); if(choice<.35) cand=fs(F(ans.n+r,ans.d)); else if(choice<.7) cand=fs(F(ans.n,ans.d+r===0?ans.d+1:Math.abs(ans.d+r))); else cand=String(Math.round(base+r)); } if(cand!==fs(ans)) s.add(cand); } return [...s].sort(()=>Math.random()-.5); }
+function Q(level,exp,ans,tip){ return {level,exp,ans:F(ans.n,ans.d),tip}; }
+const questions=[
+Q(1,'(-3)+5×2',add(F(-3),mul(F(5),F(2))),'곱셈 먼저'),Q(1,'8-(-4)×2',sub(F(8),mul(F(-4),F(2))),'곱셈 먼저'),Q(1,'(-6)÷2+3',add(divf(F(-6),F(2)),F(3)),'나눗셈 먼저'),Q(1,'4×(-2)+7',add(mul(F(4),F(-2)),F(7)),'곱셈 먼저'),Q(1,'12÷(-3)-1',sub(divf(F(12),F(-3)),F(1)),'나눗셈 먼저'),
+Q(1,'(-5)+3×4',add(F(-5),mul(F(3),F(4))),'곱셈 먼저'),Q(1,'10-6÷(-2)',sub(F(10),divf(F(6),F(-2))),'나눗셈 먼저'),Q(1,'(-8)+12÷3',add(F(-8),divf(F(12),F(3))),'나눗셈 먼저'),Q(1,'7×(-3)+20',add(mul(F(7),F(-3)),F(20)),'곱셈 먼저'),Q(1,'18÷(-6)+5',add(divf(F(18),F(-6)),F(5)),'나눗셈 먼저'),
+Q(1,'(-2)×6-5',sub(mul(F(-2),F(6)),F(5)),'곱셈 먼저'),Q(1,'9+(-12)÷4',add(F(9),divf(F(-12),F(4))),'나눗셈 먼저'),Q(1,'15-3×(-4)',sub(F(15),mul(F(3),F(-4))),'곱셈 먼저'),Q(1,'(-20)÷5+9',add(divf(F(-20),F(5)),F(9)),'나눗셈 먼저'),Q(1,'6×(-2)-(-5)',sub(mul(F(6),F(-2)),F(-5)),'곱셈 먼저'),
+Q(1,'(-7)+2×9',add(F(-7),mul(F(2),F(9))),'곱셈 먼저'),Q(1,'14÷(-7)-3',sub(divf(F(14),F(-7)),F(3)),'나눗셈 먼저'),Q(1,'(-4)×5+11',add(mul(F(-4),F(5)),F(11)),'곱셈 먼저'),Q(1,'16-20÷(-5)',sub(F(16),divf(F(20),F(-5))),'나눗셈 먼저'),Q(1,'(-9)+(-3)×2',add(F(-9),mul(F(-3),F(2))),'곱셈 먼저'),
+Q(2,'(-3)+4×(-2)-5',sub(add(F(-3),mul(F(4),F(-2))),F(5)),'곱셈 먼저'),Q(2,'(-18)÷3×(-2)+1',add(mul(divf(F(-18),F(3)),F(-2)),F(1)),'곱셈·나눗셈은 왼쪽부터'),Q(2,'(-5)×(-4)-12÷3',sub(mul(F(-5),F(-4)),divf(F(12),F(3))),'곱셈·나눗셈 먼저'),Q(2,'15-(-2)×(-3)',sub(F(15),mul(F(-2),F(-3))),'곱셈 먼저'),Q(2,'(-24)÷(-6)+7×(-2)',add(divf(F(-24),F(-6)),mul(F(7),F(-2))),'곱셈·나눗셈 먼저'),
+Q(2,'8×(-3)-(-4)×5',sub(mul(F(8),F(-3)),mul(F(-4),F(5))),'곱셈 먼저'),Q(2,'36÷(-4)+(-3)×6',add(divf(F(36),F(-4)),mul(F(-3),F(6))),'곱셈·나눗셈 먼저'),Q(2,'(-7)×4+30÷(-5)',add(mul(F(-7),F(4)),divf(F(30),F(-5))),'곱셈·나눗셈 먼저'),Q(2,'21-(-6)×3+8',add(sub(F(21),mul(F(-6),F(3))),F(8)),'곱셈 먼저'),Q(2,'(-10)+40÷(-8)×2',add(F(-10),mul(divf(F(40),F(-8)),F(2))),'나눗셈 후 곱셈'),
+Q(2,'5×(-6)+48÷(-12)',add(mul(F(5),F(-6)),divf(F(48),F(-12))),'곱셈·나눗셈 먼저'),Q(2,'(-32)÷4-3×(-5)',sub(divf(F(-32),F(4)),mul(F(3),F(-5))),'곱셈·나눗셈 먼저'),Q(2,'27÷(-3)+(-2)×(-7)',add(divf(F(27),F(-3)),mul(F(-2),F(-7))),'곱셈·나눗셈 먼저'),Q(2,'(-4)×8-(-36)÷6',sub(mul(F(-4),F(8)),divf(F(-36),F(6))),'곱셈·나눗셈 먼저'),Q(2,'50÷(-10)-(-3)×4',sub(divf(F(50),F(-10)),mul(F(-3),F(4))),'곱셈·나눗셈 먼저'),
+Q(2,'(-6)×(-6)+(-18)÷3',add(mul(F(-6),F(-6)),divf(F(-18),F(3))),'곱셈·나눗셈 먼저'),Q(2,'72÷(-9)-4×(-3)',sub(divf(F(72),F(-9)),mul(F(4),F(-3))),'곱셈·나눗셈 먼저'),Q(2,'(-11)+(-5)×3-9',sub(add(F(-11),mul(F(-5),F(3))),F(9)),'곱셈 먼저'),Q(2,'13-28÷(-7)+(-2)',add(sub(F(13),divf(F(28),F(-7))),F(-2)),'나눗셈 먼저'),Q(2,'(-45)÷5+6×(-4)',add(divf(F(-45),F(5)),mul(F(6),F(-4))),'곱셈·나눗셈 먼저'),
+Q(3,'(-3)×(4-7)',mul(F(-3),sub(F(4),F(7))),'괄호 먼저'),Q(3,'12÷(-3)+5×2',add(divf(F(12),F(-3)),mul(F(5),F(2))),'곱셈·나눗셈 먼저'),Q(3,'(-8)+(-2)×(5-1)',add(F(-8),mul(F(-2),sub(F(5),F(1)))),'괄호 먼저'),Q(3,'18-(-6)÷2',sub(F(18),divf(F(-6),F(2))),'나눗셈 먼저'),Q(3,'(-4)×(-3)-7',sub(mul(F(-4),F(-3)),F(7)),'곱셈 먼저'),
+Q(3,'(7-12)×(-3)',mul(sub(F(7),F(12)),F(-3)),'괄호 먼저'),Q(3,'(-20)÷(2+3)',divf(F(-20),add(F(2),F(3))),'괄호 먼저'),Q(3,'6×((-2)+5)-10',sub(mul(F(6),add(F(-2),F(5))),F(10)),'괄호 먼저'),Q(3,'(-9)×(8-11)+4',add(mul(F(-9),sub(F(8),F(11))),F(4)),'괄호 먼저'),Q(3,'30÷((-2)-3)',divf(F(30),sub(F(-2),F(3))),'괄호 먼저'),
+Q(3,'(-5)×(3-9)+2',add(mul(F(-5),sub(F(3),F(9))),F(2)),'괄호 먼저'),Q(3,'16-(4×(-3)+5)',sub(F(16),add(mul(F(4),F(-3)),F(5))),'괄호 안 먼저'),Q(3,'(-2)×(6-10)÷4',divf(mul(F(-2),sub(F(6),F(10))),F(4)),'괄호 먼저'),Q(3,'(15-21)÷(-3)+7',add(divf(sub(F(15),F(21)),F(-3)),F(7)),'괄호 먼저'),Q(3,'(-6)+3×((-4)+9)',add(F(-6),mul(F(3),add(F(-4),F(9)))),'괄호 먼저'),
+Q(3,'(-24)÷(6-10)-3',sub(divf(F(-24),sub(F(6),F(10))),F(3)),'괄호 먼저'),Q(3,'5×((-7)+2)+30',add(mul(F(5),add(F(-7),F(2))),F(30)),'괄호 먼저'),Q(3,'(-18)÷((-1)-2)+4',add(divf(F(-18),sub(F(-1),F(2))),F(4)),'괄호 먼저'),Q(3,'(9-15)×((-2)+6)',mul(sub(F(9),F(15)),add(F(-2),F(6))),'괄호 먼저'),Q(3,'40÷((-3)+8)-12',sub(divf(F(40),add(F(-3),F(8))),F(12)),'괄호 먼저'),
+Q(4,'1/2+3/4×2',add(F(1,2),mul(F(3,4),F(2))),'곱셈 먼저'),Q(4,'(-2/3)×3+1',add(mul(F(-2,3),F(3)),F(1)),'곱셈 먼저'),Q(4,'5/6-1/3÷2',sub(F(5,6),divf(F(1,3),F(2))),'나눗셈 먼저'),Q(4,'(-3/4)+2×1/8',add(F(-3,4),mul(F(2),F(1,8))),'곱셈 먼저'),Q(4,'2/5×10-3',sub(mul(F(2,5),F(10)),F(3)),'곱셈 먼저'),
+Q(4,'3/4-1/2×3',sub(F(3,4),mul(F(1,2),F(3))),'곱셈 먼저'),Q(4,'(-5/6)+1/3×2',add(F(-5,6),mul(F(1,3),F(2))),'곱셈 먼저'),Q(4,'7/8÷7+1/4',add(divf(F(7,8),F(7)),F(1,4)),'나눗셈 먼저'),Q(4,'(-4/5)×10+6',add(mul(F(-4,5),F(10)),F(6)),'곱셈 먼저'),Q(4,'1/2-3/4÷3',sub(F(1,2),divf(F(3,4),F(3))),'나눗셈 먼저'),
+Q(4,'(-2/7)×14-5',sub(mul(F(-2,7),F(14)),F(5)),'곱셈 먼저'),Q(4,'5/12+1/4×2',add(F(5,12),mul(F(1,4),F(2))),'곱셈 먼저'),Q(4,'(-3/5)+2/5÷2',add(F(-3,5),divf(F(2,5),F(2))),'나눗셈 먼저'),Q(4,'9/10-1/5×3',sub(F(9,10),mul(F(1,5),F(3))),'곱셈 먼저'),Q(4,'(-1/2)÷2+3/4',add(divf(F(-1,2),F(2)),F(3,4)),'나눗셈 먼저'),
+Q(4,'4/3×(-3/2)+5',add(mul(F(4,3),F(-3,2)),F(5)),'곱셈 먼저'),Q(4,'7/6-2/3÷4',sub(F(7,6),divf(F(2,3),F(4))),'나눗셈 먼저'),Q(4,'(-5/8)+3/4×2',add(F(-5,8),mul(F(3,4),F(2))),'곱셈 먼저'),Q(4,'2/9×18-7',sub(mul(F(2,9),F(18)),F(7)),'곱셈 먼저'),Q(4,'(-7/10)+1/5×4',add(F(-7,10),mul(F(1,5),F(4))),'곱셈 먼저'),
+Q(5,'(1/2+1/3)×6',mul(add(F(1,2),F(1,3)),F(6)),'괄호 먼저'),Q(5,'(-3/4+1/2)×8',mul(add(F(-3,4),F(1,2)),F(8)),'괄호 먼저'),Q(5,'2-(3/5×10)+4',add(sub(F(2),mul(F(3,5),F(10))),F(4)),'곱셈 먼저'),Q(5,'(-2)×(1/3-5/6)',mul(F(-2),sub(F(1,3),F(5,6))),'괄호 먼저'),Q(5,'(5/6-1/2)÷2/3',divf(sub(F(5,6),F(1,2)),F(2,3)),'괄호 먼저'),
+Q(5,'(-4)+3×(2/3-5/3)',add(F(-4),mul(F(3),sub(F(2,3),F(5,3)))),'괄호 먼저'),Q(5,'7/8-(1/4+1/2)',sub(F(7,8),add(F(1,4),F(1,2))),'괄호 먼저'),Q(5,'(-3/5)×(10-5)+2',add(mul(F(-3,5),sub(F(10),F(5))),F(2)),'괄호 먼저'),Q(5,'6÷(-3/2)+5',add(divf(F(6),F(-3,2)),F(5)),'나눗셈 먼저'),Q(5,'(-1/2+3/4)×(-8)',mul(add(F(-1,2),F(3,4)),F(-8)),'괄호 먼저'),
+Q(5,'(2/3-5/6)÷(-1/6)',divf(sub(F(2,3),F(5,6)),F(-1,6)),'괄호 먼저'),Q(5,'4×(-1/2+3/4)-1',sub(mul(F(4),add(F(-1,2),F(3,4))),F(1)),'괄호 먼저'),Q(5,'(-5)+2×(7/2-3)',add(F(-5),mul(F(2),sub(F(7,2),F(3)))),'괄호 먼저'),Q(5,'(3/4÷1/2)-2',sub(divf(F(3,4),F(1,2)),F(2)),'괄호 먼저'),Q(5,'(-6)÷(1/2-2)',divf(F(-6),sub(F(1,2),F(2))),'괄호 먼저'),
+Q(5,'5-(2/3+1/6)×6',sub(F(5),mul(add(F(2,3),F(1,6)),F(6))),'괄호 먼저'),Q(5,'(-3/2)×(4-2/3)',mul(F(-3,2),sub(F(4),F(2,3))),'괄호 먼저'),Q(5,'(7/10+1/5)÷3/10',divf(add(F(7,10),F(1,5)),F(3,10)),'괄호 먼저'),Q(5,'-2×(3/4-5/4)+1',add(mul(F(-2),sub(F(3,4),F(5,4))),F(1)),'괄호 먼저'),Q(5,'(5/12+1/3)×(-4)',mul(add(F(5,12),F(1,3)),F(-4)),'괄호 먼저')
+];
+let quiz=[],idx=0,score=0,wrong=[],locked=false;
+function startQuiz(){ const arr=[...questions].sort(()=>Math.random()-.5); quiz=arr.slice(0,15); idx=0; score=0; wrong=[]; document.getElementById('startScreen').classList.add('hidden'); document.getElementById('resultScreen').classList.add('hidden'); document.getElementById('allScreen').classList.add('hidden'); document.getElementById('quizScreen').classList.remove('hidden'); renderQ(); }
+function renderQ(){ locked=false; const q=quiz[idx]; document.getElementById('bar').style.width=((idx)/15*100)+'%'; document.getElementById('nowNo').textContent=idx+1; document.getElementById('scoreText').textContent=score; document.getElementById('levelText').textContent='레벨 '+q.level; document.getElementById('qTitle').textContent='문제 '+(idx+1); document.getElementById('questionBox').textContent=q.exp; document.getElementById('feedback').textContent=''; document.getElementById('nextBtn').classList.add('hidden'); const c=document.getElementById('choices'); c.innerHTML=''; opt(q.ans).forEach(v=>{let b=document.createElement('button'); b.className='answer'; b.textContent=v; b.onclick=()=>choose(b,v,q); c.appendChild(b);}); }
+function choose(btn,v,q){ if(locked)return; locked=true; const right=fs(q.ans); document.querySelectorAll('button.answer').forEach(b=>{ if(b.textContent===right)b.classList.add('correct'); }); if(v===right){score++; btn.classList.add('correct'); document.getElementById('feedback').textContent='정답! '+q.tip;} else {btn.classList.add('wrong'); wrong.push({exp:q.exp,your:v,right,tip:q.tip,level:q.level}); document.getElementById('feedback').textContent='아쉬워요. 정답은 '+right+' 입니다. '+q.tip;} document.getElementById('scoreText').textContent=score; document.getElementById('nextBtn').classList.remove('hidden'); }
+function nextQuestion(){ idx++; if(idx>=15) finish(); else renderQ(); }
+function finish(){ document.getElementById('quizScreen').classList.add('hidden'); document.getElementById('resultScreen').classList.remove('hidden'); document.getElementById('bar').style.width='100%'; document.getElementById('finalScore').textContent=score+' / 15'; let name=document.getElementById('studentName').value.trim(); let msg=score>=13?'대단해요! 혼합연산 실력이 아주 좋아요.':score>=10?'좋아요! 오답노트만 다시 보면 더 올라갑니다.':score>=7?'괄호와 곱셈·나눗셈 순서를 다시 연습해 봅시다.':'천천히 괄호→곱셈·나눗셈→덧셈·뺄셈 순서로 다시 도전해요.'; document.getElementById('resultMsg').textContent=(name?name+' 학생, ':'')+msg; const r=document.getElementById('reviewBox'); r.innerHTML=''; if(wrong.length===0){r.innerHTML='<p>오답이 없습니다. 완벽합니다! 🏆</p>'} wrong.forEach((w,i)=>{r.innerHTML+=`<div class="review"><b>${i+1}. ${w.exp}</b><br><span class="level">레벨 ${w.level}</span><br>내 답: ${w.your}<br>정답: ${w.right}<br><span class="small">힌트: ${w.tip}</span></div>`});
+  if(!recordSent) {
+    const percent = Math.round(score / 15 * 100);
+    sendToGoogleSheet({
+      type:'quiz_result',
+      quizName:'정수와 유리수 혼합연산 퀴즈',
+      ...getStudentInfo(),
+      score:score,
+      total:15,
+      percent:percent,
+      wrongCount:wrong.length,
+      detail:JSON.stringify(wrong),
+      pageUrl:location.href,
+      userAgent:navigator.userAgent
+    });
+    recordSent = true;
+  }
+}
+function goHome(){ document.getElementById('startScreen').classList.remove('hidden'); document.getElementById('quizScreen').classList.add('hidden'); document.getElementById('resultScreen').classList.add('hidden'); document.getElementById('allScreen').classList.add('hidden'); }
+function showAllQuestions(){ document.getElementById('startScreen').classList.add('hidden'); document.getElementById('allScreen').classList.remove('hidden'); const box=document.getElementById('allList'); box.innerHTML=''; questions.forEach((q,i)=>{box.innerHTML+=`<div class="review"><b>${i+1}. ${q.exp}</b> = ${fs(q.ans)} <span class="level">레벨 ${q.level}</span></div>`}); }
+</script>
+</body>
+</html>
